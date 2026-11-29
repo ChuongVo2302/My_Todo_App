@@ -5,20 +5,27 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.My_Todo_App.dto.LoginRequestDTO;
+import com.example.My_Todo_App.dto.LoginResponseDTO;
 import com.example.My_Todo_App.dto.RegisterRequestDTO;
 import com.example.My_Todo_App.dto.UserResponseDTO;
 import com.example.My_Todo_App.exception.UsernameAlreadyExistsException;
+import com.example.My_Todo_App.mapper.UserMapper;
 import com.example.My_Todo_App.model.User;
 import com.example.My_Todo_App.repository.UserRepository;
+import com.example.My_Todo_App.security.JwtService;
 
 @Service
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
+    private final JwtService jwtService;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder){
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, UserMapper userMapper, JwtService jwtService){
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+        this.userMapper = userMapper;
     }
 
     public UserResponseDTO register(RegisterRequestDTO registerRequestDTO){
@@ -31,20 +38,16 @@ public class UserService {
 
         User result = userRepository.save(user);
 
-        return toResponse(result);
+        return userMapper.toResponse(result);
         
     }
 
-    public String login(LoginRequestDTO loginRequestDTO){
-        User user = userRepository.findByUsername(loginRequestDTO.username()).orElseThrow(() -> new BadCredentialsException("Username not found"));
+    public LoginResponseDTO login(LoginRequestDTO loginRequestDTO){
+        User user = userRepository.findByUsername(loginRequestDTO.username()).orElseThrow(() -> new BadCredentialsException("Invalid Credential"));
         if(!passwordEncoder.matches(loginRequestDTO.password(), user.getPassword())){
             throw new BadCredentialsException("Invalid Credential");
         }
-        return "login success";
-    }
-
-    //No Mapper
-    private UserResponseDTO toResponse(User user){
-        return new UserResponseDTO(user.getId(), user.getUsername());
+        String token = jwtService.generateToken(user.getUsername());
+        return new LoginResponseDTO(token);
     }
 }

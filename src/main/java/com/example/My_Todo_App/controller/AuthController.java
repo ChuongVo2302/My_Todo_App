@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.My_Todo_App.dto.LoginRequestDTO;
+import com.example.My_Todo_App.dto.LoginResponseDTO;
 import com.example.My_Todo_App.dto.RegisterRequestDTO;
 import com.example.My_Todo_App.dto.UserResponseDTO;
 import com.example.My_Todo_App.service.UserService;
@@ -31,9 +32,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
+    public ResponseEntity<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
         return ResponseEntity.ok(userService.login(loginRequestDTO));
     }
-    
-    
 }
