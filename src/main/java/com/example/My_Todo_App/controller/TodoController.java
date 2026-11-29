@@ -13,6 +13,8 @@ import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,38 +40,28 @@ public class TodoController {
     }
 
     @GetMapping("/todos")
-    public List<TodoResponseDTO> getAllTodos() {
-        return todoService.getAllTodo();
+    public List<TodoResponseDTO> getAllTodos(@AuthenticationPrincipal UserDetails userDetails) {
+        return todoService.getAllTodo(userDetails.getUsername());
     }
 
     @GetMapping("/todos/{id}")
-    public ResponseEntity<TodoResponseDTO> getTodoById(@PathVariable Long id) {
-        Optional<TodoResponseDTO> existingTodo = todoService.getTodoById(id);
-        if(existingTodo.isPresent()){
-            return ResponseEntity.ok(existingTodo.get());
-        }
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<TodoResponseDTO> getTodoById(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(todoService.getTodoById(id, userDetails.getUsername()));
     }
     
     @PostMapping("/todos")
-    public ResponseEntity<TodoResponseDTO> addTodo(@Valid @RequestBody TodoRequestDTO todoRequestDTO) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(todoService.addTodo(todoRequestDTO));
+    public ResponseEntity<TodoResponseDTO> addTodo(@Valid @RequestBody TodoRequestDTO todoRequestDTO, @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(todoService.addTodo(todoRequestDTO, userDetails.getUsername()));
     }
 
     @PutMapping("/todos/{id}")
-    public ResponseEntity<TodoResponseDTO> putTodo(@PathVariable Long id, @Valid @RequestBody TodoRequestDTO todoRequestDTO) {
-        Optional<TodoResponseDTO> existingTodo = todoService.putTodo(id, todoRequestDTO);
-        if(existingTodo.isPresent()){
-            return ResponseEntity.ok(existingTodo.get());
-        }
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<TodoResponseDTO> putTodo(@PathVariable Long id, @Valid @RequestBody TodoRequestDTO todoRequestDTO, @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(todoService.putTodo(id, todoRequestDTO, userDetails.getUsername()));
     }
 
     @DeleteMapping("/todos/{id}")
-    public ResponseEntity<Void> deleteTodo(@PathVariable Long id){
-        if(todoService.deleteTodo(id)){
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<Void> deleteTodo(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails){
+        todoService.deleteTodo(id, userDetails.getUsername());
+        return ResponseEntity.noContent().build();
     }
 }
