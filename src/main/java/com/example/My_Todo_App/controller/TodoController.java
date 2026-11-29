@@ -18,11 +18,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 
 
 
 @RestController
+@RequestMapping("/api")
 public class TodoController {
     private final TodoService todoService;
 
@@ -35,12 +37,12 @@ public class TodoController {
         return todoService.getHello();
     }
 
-    @GetMapping("/api/todos")
+    @GetMapping("/todos")
     public List<TodoResponseDTO> getAllTodos() {
         return todoService.getAllTodo();
     }
 
-    @GetMapping("/api/todos/{id}")
+    @GetMapping("/todos/{id}")
     public ResponseEntity<TodoResponseDTO> getTodoById(@PathVariable Long id) {
         Optional<TodoResponseDTO> existingTodo = todoService.getTodoById(id);
         if(existingTodo.isPresent()){
@@ -49,12 +51,12 @@ public class TodoController {
         return ResponseEntity.notFound().build();
     }
     
-    @PostMapping("/api/todos")
+    @PostMapping("/todos")
     public ResponseEntity<TodoResponseDTO> addTodo(@Valid @RequestBody TodoRequestDTO todoRequestDTO) {
         return ResponseEntity.status(HttpStatus.CREATED).body(todoService.addTodo(todoRequestDTO));
     }
 
-    @PutMapping("/api/todos/{id}")
+    @PutMapping("/todos/{id}")
     public ResponseEntity<TodoResponseDTO> putTodo(@PathVariable Long id, @Valid @RequestBody TodoRequestDTO todoRequestDTO) {
         Optional<TodoResponseDTO> existingTodo = todoService.putTodo(id, todoRequestDTO);
         if(existingTodo.isPresent()){
@@ -63,7 +65,7 @@ public class TodoController {
         return ResponseEntity.notFound().build();
     }
 
-    @DeleteMapping("/api/todos/{id}")
+    @DeleteMapping("/todos/{id}")
     public ResponseEntity<Void> deleteTodo(@PathVariable Long id){
         if(todoService.deleteTodo(id)){
             return ResponseEntity.noContent().build();
