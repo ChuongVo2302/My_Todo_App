@@ -1,5 +1,7 @@
 package com.example.My_Todo_App.service;
 
+import java.util.List;
+
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -10,6 +12,7 @@ import com.example.My_Todo_App.dto.RegisterRequestDTO;
 import com.example.My_Todo_App.dto.UserResponseDTO;
 import com.example.My_Todo_App.exception.UsernameAlreadyExistsException;
 import com.example.My_Todo_App.mapper.UserMapper;
+import com.example.My_Todo_App.model.Role;
 import com.example.My_Todo_App.model.User;
 import com.example.My_Todo_App.repository.UserRepository;
 import com.example.My_Todo_App.security.JwtService;
@@ -35,6 +38,7 @@ public class UserService {
         User user = new User();
         user.setUsername(registerRequestDTO.username());
         user.setPassword(passwordEncoder.encode(registerRequestDTO.password()));
+        user.setRole(Role.USER);
 
         User result = userRepository.save(user);
 
@@ -49,5 +53,9 @@ public class UserService {
         }
         String token = jwtService.generateToken(user.getUsername());
         return new LoginResponseDTO(token);
+    }
+
+    public List<UserResponseDTO> getAllUser() {
+        return userMapper.toResponseList(userRepository.findAll());
     }
 }
