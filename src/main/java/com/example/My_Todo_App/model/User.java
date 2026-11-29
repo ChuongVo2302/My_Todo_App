@@ -1,7 +1,5 @@
 package com.example.My_Todo_App.model;
 
-import org.springframework.security.authentication.BadCredentialsException;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
