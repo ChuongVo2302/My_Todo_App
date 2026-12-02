@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: todo_db
+    volumes:
+      - todo-data:/var/lib/postgresql
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - spring.datasource.url=jdbc:postgresql://db:5432/todo_db
+      - spring.datasource.username=postgres
+      - spring.datasource.password=${DB_PASSWORD}
+    depends_on:
+      - db
+
+volumes:
+  todo-data:
