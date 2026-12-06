@@ -1,7 +1,6 @@
 .env
 .git/
 target/
-!**/My-Todo-App-0.0.1-SNAPSHOT.jar
 
 .idea/
 /vscode/
